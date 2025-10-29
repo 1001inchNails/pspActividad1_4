@@ -17,7 +17,7 @@ public class Cliente extends Thread{
     @Override
     public void run() {
         controller.addLog(nombre + " está esperando su café...");
-        controller.updateCurrentActivity(nombre + " está esperando su café...");
+        controller.updateActividad(nombre + " está esperando su café...");
 
         try {
             Thread.sleep(tiempoEspera);

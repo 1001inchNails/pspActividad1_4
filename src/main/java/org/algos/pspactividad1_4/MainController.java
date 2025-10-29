@@ -17,8 +17,6 @@ public class MainController implements Initializable {
 
     @FXML private Label camarero1Status;
     @FXML private Label camarero2Status;
-    @FXML private ProgressBar camarero1Progreso;
-    @FXML private ProgressBar camarero2Progreso;
     @FXML private Label clientesTotalLabel;
     @FXML private Label clientesServidosLabel;
     @FXML private Label clientesLargadosLabel;
@@ -26,40 +24,40 @@ public class MainController implements Initializable {
     @FXML private Label actividadActualLabel;
     @FXML private TextArea eventLogTextArea;
     @FXML private Button startButton;
-    @FXML private Button pauseButton;
-    @FXML private Button resetButton;
 
     private int clientesTotales = 0;
     private int clientesServidos = 0;
     private int clientesLargados = 0;
     private int clientesActivos = 0;
 
+    private volatile Thread mainThread;
+    private volatile Camarero camarero1;
+    private volatile Camarero camarero2;
+
     private DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        setupEventHandlers();
+        setupHandlers();
     }
 
-    private void setupEventHandlers() {
-        startButton.setOnAction(e -> startSimulation());
-        resetButton.setOnAction(e -> resetSimulation());
+    private void setupHandlers() {
+        startButton.setOnAction(e -> startApp());
     }
 
-    private void startSimulation() {
+    private void startApp() {
         startButton.setDisable(true);
-        pauseButton.setDisable(false);
 
         clearLog();
         addLog("=== INICIO ===");
 
-        Camarero camarero1 = new Camarero(listaClientes, "Camarero 1", this);
-        Camarero camarero2 = new Camarero(listaClientes, "Camarero 2", this);
+        camarero1 = new Camarero(listaClientes, "Camarero 1", this);
+        camarero2 = new Camarero(listaClientes, "Camarero 2", this);
 
-        Thread thread = new Thread(() -> {
+        mainThread = new Thread(() -> {
             try {
-                updateCamareroStatus(1, "Starting...", 0.1);
-                updateCamareroStatus(2, "Starting...", 0.1);
+                updateCamareroStatus(1, "Empezando...");
+                updateCamareroStatus(2, "Empezando...");
 
                 camarero1.start();
                 camarero2.start();
@@ -70,34 +68,16 @@ public class MainController implements Initializable {
                 Platform.runLater(() -> {
                     addLog("=== FIN ===");
                     actividadActualLabel.setText("Todos los clientes se han ido");
-                    startButton.setDisable(false);
-                    pauseButton.setDisable(true);
                 });
             } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
                 Platform.runLater(() -> {
                     addLog("ERROR EN MATRIX");
                     actividadActualLabel.setText("Despierta, Neo");
                 });
             }
         });
-        thread.start();
-    }
-
-    private void resetSimulation() {
-        listaClientes.clear();
-        resetCounters();
-        clearLog();
-        actividadActualLabel.setText("Preparado para iniciar");
-        startButton.setDisable(false);
-        pauseButton.setDisable(true);
-    }
-
-    private void resetCounters() {
-        clientesTotales = 0;
-        clientesServidos = 0;
-        clientesLargados = 0;
-        clientesActivos = 0;
-        updateStatistics();
+        mainThread.start();
     }
 
     public void addLog(String message) {
@@ -110,38 +90,36 @@ public class MainController implements Initializable {
         });
     }
 
-    public void updateCurrentActivity(String activity) {
+    public void updateActividad(String activity) {
         Platform.runLater(() -> {
             actividadActualLabel.setText(activity);
         });
     }
 
-    public void updateCamareroStatus(int camareroNum, String status, double progress) {
+    public void updateCamareroStatus(int camareroNum, String status) {
         Platform.runLater(() -> {
             switch (camareroNum) {
                 case 1:
                     camarero1Status.setText("Camarero 1: " + status);
-                    camarero1Progreso.setProgress(progress);
                     break;
                 case 2:
                     camarero2Status.setText("Camarero 2: " + status);
-                    camarero2Progreso.setProgress(progress);
                     break;
             }
         });
     }
 
-    public void updateClientStatistics(int total, int servidos, int largados, int activo) {
+    public void updateEstadisticasCliente(int total, int servidos, int largados, int activo) {
         Platform.runLater(() -> {
             clientesTotales = total;
             clientesServidos = servidos;
             clientesLargados = largados;
             clientesActivos = activo;
-            updateStatistics();
+            updateEstadisticas();
         });
     }
 
-    private void updateStatistics() {
+    private void updateEstadisticas() {
         clientesTotalLabel.setText(String.valueOf(clientesTotales));
         clientesServidosLabel.setText(String.valueOf(clientesServidos));
         clientesLargadosLabel.setText(String.valueOf(clientesLargados));

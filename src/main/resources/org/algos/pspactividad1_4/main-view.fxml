@@ -59,7 +59,7 @@
         <Label text="Servidos:" GridPane.rowIndex="2"/>
         <Label fx:id="clientesServidosLabel" text="0" style="-fx-font-weight: bold; -fx-text-fill: green;" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
 
-        <Label text="Clientes restantes:" GridPane.rowIndex="3"/>
+        <Label text="Largados:" GridPane.rowIndex="3"/>
         <Label fx:id="clientesLargadosLabel" text="0" style="-fx-font-weight: bold; -fx-text-fill: red;" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
 
         <Label text="Clientes activos:" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
@@ -70,7 +70,7 @@
 
     <VBox spacing="5">
         <Label text="En proceso:" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
-        <Label fx:id="actividadActualLabel" text="Simulation starting..."
+        <Label fx:id="actividadActualLabel" text="..."
                style="-fx-font-style: italic; -fx-text-fill: #7f8c8d;"
                wrapText="true"
                prefWidth="600"/>
@@ -91,11 +91,6 @@
     <HBox spacing="15" alignment="CENTER">
         <Button fx:id="startButton" text="Start"
                 style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold;"/>
-        <Button fx:id="pauseButton" text="Pausa"
-                style="-fx-background-color: #f39c12; -fx-text-fill: white; -fx-font-weight: bold;"
-                disable="true"/>
-        <Button fx:id="resetButton" text="Reset"
-                style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold;"/>
     </HBox>
 
 </VBox>
