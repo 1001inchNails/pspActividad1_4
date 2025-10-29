@@ -34,11 +34,9 @@
             <HBox spacing="15">
                 <VBox spacing="5" alignment="CENTER">
                     <Label fx:id="camarero1Status" text="Camarero 1: Offline" style="-fx-text-fill: red; -fx-font-weight: bold;"/>
-                    <ProgressBar fx:id="camarero1Progreso" progress="0" prefWidth="120"/>
                 </VBox>
                 <VBox spacing="5" alignment="CENTER">
                     <Label fx:id="camarero2Status" text="Camarero 2: Offline" style="-fx-text-fill: red; -fx-font-weight: bold;"/>
-                    <ProgressBar fx:id="camarero2Progreso" progress="0" prefWidth="120"/>
                 </VBox>
             </HBox>
         </VBox>
