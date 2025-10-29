@@ -1,0 +1,280 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage{path}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\graphicspath{{../img/}}
+\usepackage[section]{placeins}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks = true,
+    linkcolor = blue,
+    urlcolor = cyan
+}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{parskip}
+\usepackage{microtype}
+\usepackage{pmboxdraw}
+
+\geometry{margin=2.5cm}
+\setlength{\parskip}{1em}
+\setlength{\parindent}{0pt}
+
+\definecolor{myblue}{HTML}{005F9E}
+\definecolor{mygray}{HTML}{4D4D4D}
+\definecolor{mycyan}{HTML}{008B8B}
+
+
+\usepackage{lmodern}
+\renewcommand{\familydefault}{\sfdefault}
+
+\titleformat{\section}
+  {\Large\bfseries\color{myblue}}
+  {\thesection}{1em}{}
+
+\titleformat{\subsection}
+  {\large\bfseries\color{myblue}}
+  {\thesubsection}{1em}{}
+
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{mygray}}
+  {\thesubsubsection}{1em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textit{Programación de Servicios y Procesos}}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{myblue}\leaders\hrule height \headrulewidth\hfill}}
+
+\title{
+    \vspace{2cm}
+    {\Huge\textbf{Programación de Servicios y Procesos}}\\[1em]
+    {\Large\textbf{Práctica 1.4}}\\[1em]
+    {\Large Join Cafetería}
+    \vspace{1.5cm}
+}
+
+\author{\Large Daniel Calvar Cruz\\[0.5em]\normalsize 2º CS DAM}
+\date{\vspace{1cm}\today}
+
+
+\begin{document}
+
+\maketitle
+\clearpage
+\hypertarget{anchor-indice}{}
+\tableofcontents
+\newpage
+
+\section{Introducción}
+\hyperlink{anchor-indice}{\textbf{Volver}}\\
+
+Objetivo de la práctica:
+
+Escribe un programa en Java que simule el funcionamiento de una cafetería. Debes crear clases que representen a los clientes y a los camareros de la cafetería, y utilizar threads para modelar la interacción entre ellos.
+El programa debe seguir estas pautas:Crea una clase Cliente con los siguientes atributos:
+
+\begin{itemize}
+    \item nombre (String): El nombre del cliente.
+    \item tiempoEspera (int): El tiempo que el cliente está dispuesto a esperar su café antes de irse si la cafetería está ocupada.
+\end{itemize}
+    
+    
+
+Crea una clase Camarero que represente a un camarero de la cafetería. Cada camarero debe ser un thread separado.
+
+La clase Camarero debe tener un método prepararCafe que tome como argumento un objeto Cliente y simule el tiempo que le lleva preparar el café para ese cliente.
+
+Puedes usar Thread.sleep para simular el tiempo de preparación. 
+
+En la clase principal, crea varios objetos Cliente con diferentes nombres y tiempos de espera, así como varios objetos Camarero.
+
+Simula la llegada de los clientes a la cafetería como threads separados. 
+
+Cada cliente debe intentar pedir un café y esperar el tiempo especificado en tiempoEspera.Los camarero deben preparar los cafés para los clientes en orden de llegada. Si un cliente se va antes de que su café esté listo, el camarero debe continuar con el siguiente cliente.Cuando un cliente recibe su café, muestra un mensaje indicando que ha recibido su pedido y cuánto tiempo tomó la preparación.
+
+El programa debe continuar ejecutándose hasta que todos los clientes hayan sido atendidos.
+
+\clearpage
+
+\section{Arquitectura}
+\hyperlink{anchor-indice}{\textbf{Volver}}\\
+
+La aplicación está estructurada siguiendo el sistema MVC (Modelo-Vista-Controlador), que proporciona una clara separación de responsabilidades entre la interfaz gráfica, la lógica del negocio y los datos.
+
+Componentes:
+
+\begin{itemize}
+    \item MainApplication
+    \begin{itemize}
+        \item Clase principal de la aplicación
+        \item Responsable del arranque y configuración inicial
+        \item Crea el Stage principal y carga el FXML mediante FXMLLoader
+    \end{itemize}
+
+    \item MainController
+    \begin{itemize}
+        \item Implementa la interfaz Initializable
+        \item Actúa como coordinador central entre la vista y los controladores
+        \item Gestiona las actualizaciones de UI usando Platform.runLater() para mantener la seguridad de hilos
+        \item Mantiene estadísticas globales del sistema
+    \end{itemize}
+
+    \item Camarero
+    \begin{itemize}
+        \item Extiende Thread para manejar operaciones concurrentes
+        \item Implementa la lógica de atención al cliente y simulación de entrada de clientes
+        \item Mantiene estadísticas de servicio
+        \item Actualiza periódicamente el estado de UI
+    \end{itemize}
+
+    \item Cliente
+    \begin{itemize}
+        \item Representa una entidad cliente que espera ser atendido
+        \item Implementa Thread para simular el tiempo de espera
+        \item Notifica al controlador cuando su estado cambia
+        \item Mantiene su propio tiempo de espera y estado de atención
+    \end{itemize}
+\end{itemize}
+
+\clearpage
+
+Concurrencia:
+
+La aplicación implementa un 'robusto' sistema de concurrencia mediante:
+    \begin{itemize}
+        \item Uso de CopyOnWriteArrayList para acceso thread-safe a la lista de clientes
+        \item Platform.runLater() para actualizaciones seguras del UI
+        \item Sincronización adecuada entre hilos usando join() y sleep()
+        \item Gestión apropiada de interrupciones con try-catch blocks
+    \end{itemize}
+
+\clearpage
+    
+\section{Interfaz}
+\hyperlink{anchor-indice}{\textbf{Volver}}\\
+
+El diseño se estructura en secciones claramente definidas que facilitan la comprensión y el uso del sistema.
+
+Estructura General:
+
+La interfaz se organiza en un contenedor principal VBox que alberga todas las secciones, proporcionando un flujo visual descendente claro e intuitivo.
+
+\begin{itemize}
+    \item Encabezado
+    \item Panel de Camareros
+    \item Panel de Estadísticas
+    \item Panel de Actividad Actual
+    \item Panel de Registro (Log)
+    \item Botonera
+\end{itemize}
+
+Características Técnicas
+\begin{itemize}
+    \item Actualización en tiempo 'real' de estados
+    \item Sistema de loggeado con timestamps
+    \item Interfaz intuitiva y fácil de usar, como que no hay más que un botón, mire usted
+\end{itemize}
+
+\clearpage
+
+\section{Casos de uso}
+\hyperlink{anchor-indice}{\textbf{Volver}}\\
+
+\begin{enumerate}
+    \item Iniciar Servicio
+    \begin{itemize}
+        \item Actor: Usuario del sistema
+        \item Descripción: Inicia la simulación de la cafetería
+        \item Precondición: El sistema debe estar en estado inicial
+        \item Flujo:
+        \begin{itemize}
+            \item El usuario presiona el botón 'Start'
+            \item El sistema inicializa los camareros
+            \item Se inicia el registro de eventos
+            \item Se activa el estado de 'Esperando Clientes'
+        \end{itemize}
+    \end{itemize}
+\clearpage
+    \item Gestionar Clientes
+    \begin{itemize}
+        \item Actor: Sistema
+        \item Descripción: Maneja el ciclo completo de atención a clientes
+        \item Precondición: El servicio debe estar activo
+        \item Flujo:
+        \begin{itemize}
+            \item Los camareros esperan clientes
+            \item Se generan nuevos clientes periódicamente
+            \item Los camareros atienden a los clientes
+            \item Se actualizan las estadísticas
+        \end{itemize}
+    \end{itemize}
+
+    \item Actualizar Estadísticas
+    \begin{itemize}
+        \item Actor: Sistema
+        \item Descripción: Mantiene actualizados los datos en pantalla
+        \item Precondición: El servicio debe estar activo
+        \item Flujo:
+        \begin{itemize}
+            \item Actualización de contadores de clientes
+            \item Actualización de contadores de clientes
+            \item Actualización de estados de camareros
+            \item Actualización de la interfaz de usuario
+        \end{itemize}
+    \end{itemize}
+
+    \item Registrar Eventos
+    \begin{itemize}
+        \item Actor: Sistema
+        \item Descripción: Mantiene un registro de todas las actividades
+        \item Precondición: El servicio debe estar activo
+        \item Flujo:
+        \begin{itemize}
+            \item Registro de eventos del sistema
+            \item Actualización del log en tiempo real
+            \item Mantenimiento del scroll automatico
+
+        \end{itemize}
+    \end{itemize}
+\end{enumerate}
+        
+\clearpage
+
+\section{Requisitos y tecnologías}
+\hyperlink{anchor-indice}{\textbf{Volver}}\\
+
+Dependencias:
+\begin{itemize}
+    \item Maven v4.0.0
+    \item Junit v5.12.1
+    \item javafx-controls v21.0.6
+    \item javafx-fxml v21.0.6
+    \item jupiter-api v5.12.1
+    \item jupiter-engine v5.12.1
+\end{itemize}
+
+Plugins:
+\begin{itemize}
+    \item maven-compiler-plugin v3.13.0
+    \item javafx-maven-plugin v0.0.8
+\end{itemize}
+
+IDE:
+\begin{itemize}
+    \item IntelliJ IDEA 2025.2.1 (Community Edition)
+    \item Build IC-252.25557.131, built on August 27, 2025
+    \item Source revision: ee1e6cb62e111
+    \item Runtime version: 21.0.8+1-b1038.68 amd64 (JCEF 122.1.9)
+    \item VM: OpenJDK 64-Bit Server VM by JetBrains s.r.o.
+    \item Toolkit: sun.awt.windows.WToolkit
+\end{itemize}
+\end{document}
